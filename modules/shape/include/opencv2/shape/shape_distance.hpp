@@ -180,6 +180,25 @@ public:
      */
     CV_WRAP virtual void setTransformAlgorithm(Ptr<ShapeTransformer> transformer) = 0;
     CV_WRAP virtual Ptr<ShapeTransformer> getTransformAlgorithm() const = 0;
+
+    /** @brief Extract the Shape Context Descriptors (raw histograms) for a contour.
+
+    Computes the SCD descriptor matrix for each point in the contour using the current
+    angular/radial bin configuration. Each row of @p descriptors corresponds to one contour
+    point and has length nAngularBins * nRadialBins.
+
+    This is the same descriptor computed internally by computeDistance(), exposed here so
+    callers can obtain the raw histograms for parity testing or custom matching pipelines.
+
+    @param contour Input contour as a 1×N or N×1 matrix of 2-channel float points (CV_32FC2).
+    @param descriptors Output matrix of shape N × (nAngularBins * nRadialBins), type CV_32F.
+    @param meanDistance The mean point-to-point distance used to normalize pairwise distances
+    before binning. Pass -1 (default) to compute it automatically from the contour, or supply
+    a precomputed value (e.g. from a reference contour) to match the scaling used during a
+    paired computeDistance() call.
+     */
+    CV_WRAP virtual void extractDescriptors(InputArray contour, OutputArray descriptors,
+                                            float meanDistance = -1) = 0;
 };
 
 /* Complete constructor */
