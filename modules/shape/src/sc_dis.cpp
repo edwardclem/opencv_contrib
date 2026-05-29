@@ -83,6 +83,10 @@ public:
     //! the main operator
     virtual float computeDistance(InputArray contour1, InputArray contour2) CV_OVERRIDE;
 
+    //! extract raw SCD histograms for a single contour
+    virtual void extractDescriptors(InputArray contour, OutputArray descriptors,
+                                    float meanDistance = -1) CV_OVERRIDE;
+
     //! Setters/Getters
     virtual void setAngularBins(int _nAngularBins) CV_OVERRIDE { CV_Assert(_nAngularBins>0); nAngularBins=_nAngularBins; }
     virtual int getAngularBins() const CV_OVERRIDE { return nAngularBins; }
@@ -184,6 +188,25 @@ protected:
     float sigma;
     String name_;
 };
+
+void ShapeContextDistanceExtractorImpl::extractDescriptors(InputArray contour, OutputArray descriptors,
+                                                           float meanDistance)
+{
+    Mat src = contour.getMat(), set1;
+    if (src.type() != CV_32F)
+        src.convertTo(set1, CV_32F);
+    else
+        src.copyTo(set1);
+
+    CV_Assert((set1.channels() == 2) && (set1.cols > 0));
+    if (set1.dims > 1)
+        set1 = set1.reshape(2, 1);
+
+    SCD extractor(nAngularBins, nRadialBins, innerRadius, outerRadius, rotationInvariant);
+    Mat desc;
+    extractor.extractSCD(set1, desc, std::vector<int>(), meanDistance);
+    desc.copyTo(descriptors);
+}
 
 float ShapeContextDistanceExtractorImpl::computeDistance(InputArray contour1, InputArray contour2)
 {
